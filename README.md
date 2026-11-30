@@ -75,16 +75,13 @@ Google AI Studio and Supabase provide free-tier options, subject to current quot
 - Keep the Supabase RLS policies enabled.
 - If a secret was ever committed to a public repository, revoke and rotate it.
 
-## 6. Free machine learning with KNIME
+## Free in-browser machine learning
 
-VYBE includes a free KNIME desktop workflow integration for three models:
+The VYBE Dashboard includes a browser-based ML Lab with three locally trained models:
+- K-Means customer segmentation (four clusters by default)
+- Logistic Regression response prediction with 80/20 holdout metrics
+- Linear Regression revenue forecasting with 80/20 holdout metrics
 
-- K-Means customer segmentation
-- Logistic Regression response prediction
-- Linear Regression revenue forecasting
+Open the Dashboard → Machine Learning Lab, upload the customer and campaign CSV training files, and choose **Train all 3 models**. Optional scoring CSVs can be supplied for new records. Prediction CSVs and evaluation JSON can be downloaded.
 
-Open `knime/README.md` for dataset schemas, workflow node sequences, evaluation guidance and import steps. In VYBE, open **06 Dashboard → Machine Learning Lab** to download CSV templates and import KNIME result files.
-
-**Free-tier boundary:** KNIME Analytics Platform runs locally. Model training and prediction occur in KNIME, then CSV/JSON outputs are imported into VYBE in the browser. This does not provide a hosted REST API or automatic always-on prediction service. Imported files remain in the browser session and are not sent to the VYBE server by the ML Lab.
-
-Use real, lawful, representative customer and campaign data for meaningful results. Synthetic data is for workflow testing only. Do not commit private customer data to GitHub.
+All model computation runs in the browser tab. No Python service, paid ML API or cloud ML hosting is required. Uploaded data and fitted models are held in memory and cleared on page reload. Demo data is synthetic and must not be represented as actual business performance. See [the ML guide](knime/README.md) for schemas, evaluation details and limitations.
