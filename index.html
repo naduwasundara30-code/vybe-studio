@@ -129,6 +129,31 @@
       </div>
       <button class="primary hidden" id="insightBtn">Get AI recommendations</button>
       <div id="insightOut"></div>
+
+      <!-- ML LAB: additive extension; existing dashboard remains unchanged -->
+      <section class="ml-lab card" aria-labelledby="mlHeading">
+        <h2 id="mlHeading">Machine Learning Lab</h2>
+        <p class="muted">Trainable K-Means, Logistic Regression and Linear Regression models served by your Render API. Predictions require a signed-in account.</p>
+        <div id="mlStatus" class="ml-status" role="status">ML service status has not been checked.</div>
+        <div id="mlMetrics" class="grid"><div class="card">Model evaluation metrics will appear here.</div></div>
+        <div class="grid ml-upload-grid">
+          <div class="card">
+            <h3>Customer analysis</h3>
+            <p class="muted">Upload a customer-level CSV with age, purchases_90d, total_spend_90d, previous_clicks_90d, engagement_score and campaign_emails_30d.</p>
+            <input type="file" id="mlCustomerCsv" accept=".csv,text/csv">
+            <button type="button" class="ghost" id="mlSegmentBtn">Run K-Means + response prediction</button>
+            <div id="mlCustomerResults"></div>
+          </div>
+          <div class="card">
+            <h3>Revenue forecast</h3>
+            <p class="muted">Upload campaign planning rows with budget, planned_impressions, audience_size and average_order_value.</p>
+            <input type="file" id="mlCampaignCsv" accept=".csv,text/csv">
+            <button type="button" class="ghost" id="mlRevenueBtn">Predict campaign revenue</button>
+            <div id="mlRevenueResults"></div>
+          </div>
+        </div>
+        <p class="muted">Evaluation metrics describe the model's held-out test data. Synthetic demonstration data is not real customer or campaign performance.</p>
+      </section>
     </section>
 
     <!-- 07 HISTORY -->

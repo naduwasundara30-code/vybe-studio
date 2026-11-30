@@ -65,3 +65,14 @@ footer { text-align:center; padding:20px; color:#888; font-size:12px; }
   .auth-box span { width:100%; }
   .auth-box input { flex:1; min-width:120px; }
 }
+
+/* ---------- Machine Learning Lab ---------- */
+.ml-lab { margin-top:24px; }
+.ml-lab h2 { color:var(--green); }
+.ml-status { padding:10px 12px; margin:12px 0; border-radius:8px; background:#F3F1EA; font-weight:600; font-size:13px; }
+.ml-upload-grid { margin-top:12px; }
+.ml-upload-grid input[type="file"] { width:100%; margin:8px 0; }
+.table-wrap { max-width:100%; overflow-x:auto; margin-top:10px; }
+.table-wrap table { border-collapse:collapse; width:100%; font-size:13px; }
+.table-wrap th,.table-wrap td { border-bottom:1px solid var(--line); padding:8px; text-align:left; white-space:nowrap; }
+.table-wrap th { color:var(--green); background:var(--cream); }

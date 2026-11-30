@@ -3,3 +3,8 @@
 !.env.example
 node_modules/
 .DS_Store
+
+# Generated ML artifacts and local training data (do not commit customer data)
+ml_service/artifacts/
+ml_service/data/*.csv
+!ml_service/data/README.md
