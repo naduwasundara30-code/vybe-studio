@@ -1,0 +1,23 @@
+name: Browser ML syntax checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check browser ML JavaScript syntax
+        run: node --check ml-browser.js
+      - name: Verify ML dashboard wiring
+        run: |
+          grep -q 'src="ml-browser.js"' index.html
+          grep -q 'id="mlTrainBtn"' index.html
+          grep -q 'function trainLogistic' ml-browser.js
+          grep -q 'function trainLinear' ml-browser.js
+          grep -q 'function kmeans' ml-browser.js
