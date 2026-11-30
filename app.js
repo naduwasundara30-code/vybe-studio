@@ -23,6 +23,7 @@ function showTab(id) {
   if (id === "history") renderHistory();
   if (id === "analysis" && current) renderAnalysis();
   if (id === "dashboard" && current?.performance) renderDashboard();
+  if (id === "dashboard") window.renderKnimeML?.();
   window.scrollTo(0, 0);
 }
 
@@ -427,6 +428,8 @@ $("#insightBtn").addEventListener("click", async (e) => {
 });
 const insightHTML = (r) => `<div class="card" style="margin:14px 0"><h3>AI performance summary</h3><p>${esc(r.summary)}</p></div>
   <div class="grid"><div class="card"><h3>Wins</h3>${list(r.wins)}</div><div class="card"><h3>Problems</h3>${list(r.problems)}</div><div class="card"><h3>Recommendations</h3>${list(r.recommendations)}</div></div>`;
+
+// ---------- Free KNIME ML Lab is implemented in knime-ml.js ----------
 
 // ---------- 07 History ----------
 function renderHistory() {

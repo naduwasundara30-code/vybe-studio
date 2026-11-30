@@ -65,3 +65,25 @@ footer { text-align:center; padding:20px; color:#888; font-size:12px; }
   .auth-box span { width:100%; }
   .auth-box input { flex:1; min-width:120px; }
 }
+
+/* ---------- Machine Learning Lab ---------- */
+.ml-lab { margin-top:24px; }
+.ml-lab h2 { color:var(--green); }
+.ml-status { padding:10px 12px; margin:12px 0; border-radius:8px; background:#F3F1EA; font-weight:600; font-size:13px; }
+.ml-upload-grid { margin-top:12px; }
+.ml-upload-grid input[type="file"] { width:100%; margin:8px 0; }
+.table-wrap { max-width:100%; overflow-x:auto; margin-top:10px; }
+.table-wrap table { border-collapse:collapse; width:100%; font-size:13px; }
+.table-wrap th,.table-wrap td { border-bottom:1px solid var(--line); padding:8px; text-align:left; white-space:nowrap; }
+.table-wrap th { color:var(--green); background:var(--cream); }
+
+/* Free KNIME ML Lab */
+.ml-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:14px 0 20px; }
+.ml-steps div { background:var(--cream); border:1px solid var(--line); border-radius:10px; padding:12px; }
+.ml-steps b,.ml-steps span { display:block; }
+.ml-steps span { color:#6b7570; font-size:12px; margin-top:5px; line-height:1.5; }
+.ml-template-actions { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 18px; }
+.ml-upload-grid .card { min-width:0; }
+.ml-upload-grid input[type=file] { width:100%; margin:8px 0; }
+.ml-result { margin-top:8px; }
+.ml-result .table-wrap { max-height:320px; overflow:auto; }

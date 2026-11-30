@@ -74,3 +74,17 @@ Google AI Studio and Supabase provide free-tier options, subject to current quot
 - Use Supabase publishable/anon key in the browser; never expose service-role keys.
 - Keep the Supabase RLS policies enabled.
 - If a secret was ever committed to a public repository, revoke and rotate it.
+
+## 6. Free machine learning with KNIME
+
+VYBE includes a free KNIME desktop workflow integration for three models:
+
+- K-Means customer segmentation
+- Logistic Regression response prediction
+- Linear Regression revenue forecasting
+
+Open `knime/README.md` for dataset schemas, workflow node sequences, evaluation guidance and import steps. In VYBE, open **06 Dashboard → Machine Learning Lab** to download CSV templates and import KNIME result files.
+
+**Free-tier boundary:** KNIME Analytics Platform runs locally. Model training and prediction occur in KNIME, then CSV/JSON outputs are imported into VYBE in the browser. This does not provide a hosted REST API or automatic always-on prediction service. Imported files remain in the browser session and are not sent to the VYBE server by the ML Lab.
+
+Use real, lawful, representative customer and campaign data for meaningful results. Synthetic data is for workflow testing only. Do not commit private customer data to GitHub.
