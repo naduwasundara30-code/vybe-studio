@@ -75,46 +75,16 @@ Google AI Studio and Supabase provide free-tier options, subject to current quot
 - Keep the Supabase RLS policies enabled.
 - If a secret was ever committed to a public repository, revoke and rotate it.
 
-## 6. Machine learning (Render)
+## 6. Free machine learning with KNIME
 
-The ML service is an additive feature. The original seven-tab campaign workflow and Gemini functions remain in place.
+VYBE includes a free KNIME desktop workflow integration for three models:
 
-### Deploy the ML API
+- K-Means customer segmentation
+- Logistic Regression response prediction
+- Linear Regression revenue forecasting
 
-1. In Render, create a **Blueprint** from this GitHub repository and select `render.yaml`.
-2. Render installs `ml_service/requirements.txt`, generates reproducible synthetic development data, trains all three models, and starts FastAPI.
-3. Wait for the service health check at `/health` to report `models_ready: true`.
-4. In the Render service environment, copy the generated `ML_SERVICE_TOKEN` value.
-5. In Netlify → Site configuration → Environment variables, add:
-   - `ML_API_URL`: the Render service base URL, e.g. `https://vybe-studio-ml.onrender.com`
-   - `ML_SERVICE_TOKEN`: the same secret value configured in Render
-6. Redeploy the Netlify site so the new `netlify/functions/ml` gateway is available.
+Open `knime/README.md` for dataset schemas, workflow node sequences, evaluation guidance and import steps. In VYBE, open **06 Dashboard → Machine Learning Lab** to download CSV templates and import KNIME result files.
 
-The browser sends the user's Supabase access token to the Netlify gateway. Netlify verifies that token and forwards requests with the private Render service token. Do not put `ML_SERVICE_TOKEN` or the Render private token in frontend code.
+**Free-tier boundary:** KNIME Analytics Platform runs locally. Model training and prediction occur in KNIME, then CSV/JSON outputs are imported into VYBE in the browser. This does not provide a hosted REST API or automatic always-on prediction service. Imported files remain in the browser session and are not sent to the VYBE server by the ML Lab.
 
-### Train with your own data
-
-The first deployment uses clearly labelled synthetic demo data so the training and evaluation pipeline can be exercised end-to-end. These results are not actual VYBE customer insights and must not be represented as business performance.
-
-Prepare two CSV files using the schemas in `ml_service/data/README.md`:
-- customer-level records with a binary `responded` label
-- completed campaign records with `revenue` and planning-time predictors
-
-Run training locally or in a controlled training job:
-
-```bash
-pip install -r ml_service/requirements.txt
-python -m ml_service.train_all --customers /path/to/customers.csv --campaigns /path/to/campaigns.csv
-```
-
-The scripts save complete preprocessing + estimator pipelines and evaluation metrics under `ml_service/artifacts/`. Deploy the resulting artifacts with the service. Do not commit real personal customer records or sensitive business data to a public repository. For production, use a private data store and a controlled retraining workflow.
-
-### ML endpoints
-
-- `GET /health`
-- `POST /metrics`
-- `POST /segment`
-- `POST /predict-response`
-- `POST /predict-revenue`
-
-Inference and metrics routes require the private `X-ML-Service-Token`; access them through the authenticated Netlify function.
+Use real, lawful, representative customer and campaign data for meaningful results. Synthetic data is for workflow testing only. Do not commit private customer data to GitHub.
