@@ -23,7 +23,7 @@ function showTab(id) {
   if (id === "history") renderHistory();
   if (id === "analysis" && current) renderAnalysis();
   if (id === "dashboard" && current?.performance) renderDashboard();
-  if (id === "dashboard") loadMLMetrics();
+  if (id === "dashboard") window.renderKnimeML?.();
   window.scrollTo(0, 0);
 }
 
@@ -429,81 +429,7 @@ $("#insightBtn").addEventListener("click", async (e) => {
 const insightHTML = (r) => `<div class="card" style="margin:14px 0"><h3>AI performance summary</h3><p>${esc(r.summary)}</p></div>
   <div class="grid"><div class="card"><h3>Wins</h3>${list(r.wins)}</div><div class="card"><h3>Problems</h3>${list(r.problems)}</div><div class="card"><h3>Recommendations</h3>${list(r.recommendations)}</div></div>`;
 
-// ---------- ML Lab: authenticated Netlify gateway -> Render ----------
-let mlCustomerRows = [], mlCampaignRows = [], mlMetricsLoaded = false;
-async function callML(action, payload = {}) {
-  if (!authSession?.access_token) throw new Error("Please sign in before using machine learning.");
-  const res = await fetch("/.netlify/functions/ml", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${authSession.access_token}` },
-    body: JSON.stringify({ action, payload })
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || "ML request failed.");
-  return json;
-}
-function parseMLCsv(file, callback) {
-  if (!file) return;
-  Papa.parse(file, { header: true, dynamicTyping: true, skipEmptyLines: true,
-    complete: (result) => {
-      if (result.errors?.length) { setMLStatus("CSV parsing warning: " + result.errors[0].message, true); return; }
-      if (!result.data.length) { setMLStatus("The selected CSV has no data rows.", true); return; }
-      callback(result.data);
-    }, error: (err) => setMLStatus("Could not read CSV: " + err.message, true)
-  });
-}
-function setMLStatus(message, bad = false) {
-  const node = $("#mlStatus");
-  if (node) { node.textContent = message; node.style.color = bad ? "#B23B2E" : "var(--green)"; }
-}
-function renderMetricCards(meta) {
-  const root = $("#mlMetrics");
-  if (!root) return;
-  const models = meta.models || {};
-  const k = models.kmeans || {}, l = models.logistic_regression || {}, r = models.linear_regression || {};
-  const origin = meta.data_origin === "synthetic_demo_only" ? "Synthetic demo data" : "User-supplied / mixed data";
-  const card = (title, rows) => `<div class="card"><h3>${title}</h3>${rows.map(([name, value]) => `<p><span class="muted">${name}:</span> <b>${esc(value)}</b></p>`).join("")}</div>`;
-  root.innerHTML = card("K-Means", [["Clusters", k.clusters ?? "—"], ["Silhouette", k.silhouette ?? "—"], ["Customers trained", meta.training_rows?.customers ?? "—"]]) +
-    card("Logistic Regression", [["Accuracy", l.accuracy ?? "—"], ["Precision", l.precision ?? "—"], ["Recall", l.recall ?? "—"], ["F1", l.f1 ?? "—"], ["ROC-AUC", l.roc_auc ?? "—"], ["Test rows", l.test_rows ?? "—"]]) +
-    card("Linear Regression", [["MAE", r.mae ?? "—"], ["RMSE", r.rmse ?? "—"], ["R²", r.r2 ?? "—"], ["Test rows", r.test_rows ?? "—"]]);
-  setMLStatus(`Models trained ${meta.trained_at ? "at " + new Date(meta.trained_at).toLocaleString() : ""} · ${origin}`);
-}
-async function loadMLMetrics() {
-  if (mlMetricsLoaded) return;
-  try {
-    const meta = await callML("metrics");
-    renderMetricCards(meta); mlMetricsLoaded = true;
-  } catch (err) { setMLStatus(err.message, true); }
-}
-$("#mlCustomerCsv")?.addEventListener("change", (e) => parseMLCsv(e.target.files[0], (rows) => {
-  mlCustomerRows = rows; setMLStatus(`Loaded ${rows.length} customer rows. Ready for segmentation and response scoring.`);
-}));
-$("#mlCampaignCsv")?.addEventListener("change", (e) => parseMLCsv(e.target.files[0], (rows) => {
-  mlCampaignRows = rows; setMLStatus(`Loaded ${rows.length} campaign planning rows. Ready for revenue forecasting.`);
-}));
-$("#mlSegmentBtn")?.addEventListener("click", async (e) => {
-  if (!mlCustomerRows.length) return setMLStatus("Choose a customer CSV first.", true);
-  e.target.disabled = true;
-  try {
-    const payload = { rows: mlCustomerRows.slice(0, 5000) };
-    const [segments, responses] = await Promise.all([callML("segment", payload), callML("predictResponse", payload)]);
-    const responseById = new Map(responses.results.map((x, i) => [x.customer_id ?? String(i), x]));
-    const rows = segments.results.map((x, i) => ({ ...x, ...(responseById.get(x.customer_id ?? String(i)) || {}) }));
-    $("#mlCustomerResults").innerHTML = `<p><b>${rows.length}</b> customers analyzed</p><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Segment</th><th>Segment profile</th><th>Response probability</th><th>Prediction</th></tr></thead><tbody>${rows.slice(0, 100).map(x => { const p = x.segment_profile || {}; const profile = [p.purchases_90d != null ? `${Number(p.purchases_90d).toFixed(1)} purchases` : "", p.engagement_score != null ? `${Number(p.engagement_score).toFixed(0)} engagement` : "", p.total_spend_90d != null ? `avg spend ${Number(p.total_spend_90d).toFixed(0)}` : ""].filter(Boolean).join(" · "); return `<tr><td>${esc(x.customer_id || "—")}</td><td>${x.segment}</td><td>${esc(profile || "Profile unavailable")}</td><td>${(x.response_probability * 100).toFixed(1)}%</td><td>${x.predicted_response ? "Likely" : "Unlikely"}</td></tr>`; }).join("")}</tbody></table></div><p class="muted">Showing up to 100 rows.</p>`;
-    setMLStatus(`Completed segmentation and response scoring for ${rows.length} customers.`);
-  } catch (err) { setMLStatus(err.message, true); }
-  finally { e.target.disabled = false; }
-});
-$("#mlRevenueBtn")?.addEventListener("click", async (e) => {
-  if (!mlCampaignRows.length) return setMLStatus("Choose a campaign planning CSV first.", true);
-  e.target.disabled = true;
-  try {
-    const result = await callML("predictRevenue", { rows: mlCampaignRows.slice(0, 5000) });
-    $("#mlRevenueResults").innerHTML = `<p><b>${result.results.length}</b> campaign forecasts</p><div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Predicted revenue</th></tr></thead><tbody>${result.results.slice(0, 100).map(x => `<tr><td>${esc(x.campaign_id || "—")}</td><td>${Number(x.predicted_revenue).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td></tr>`).join("")}</tbody></table></div><p class="muted">Showing up to 100 rows. Currency follows the units in your training dataset.</p>`;
-    setMLStatus(`Generated ${result.results.length} revenue forecasts.`);
-  } catch (err) { setMLStatus(err.message, true); }
-  finally { e.target.disabled = false; }
-});
+// ---------- Free KNIME ML Lab is implemented in knime-ml.js ----------
 
 // ---------- 07 History ----------
 function renderHistory() {
